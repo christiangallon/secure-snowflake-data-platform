@@ -1,0 +1,23 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "Bronze layer - raw ingested data landed by the ingestion pipeline"
+    database: "RAW_{{ env_var('DBT_ENV', 'DEV') }}"
+    schema: INGEST
+    freshness:
+      warn_after: { count: 24, period: hour }
+      error_after: { count: 48, period: hour }
+    loaded_at_field: created_at
+    tables:
+      - name: customer_transactions
+        description: "Raw customer transaction events from source systems"
+        columns:
+          - name: transaction_id
+            description: "Unique transaction identifier"
+            tests:
+              - not_null
+          - name: customer_email
+            description: "Customer email (PII - masked downstream)"
+          - name: amount
+            description: "Transaction amount in USD"

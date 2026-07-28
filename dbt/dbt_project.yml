@@ -1,0 +1,46 @@
+###############################################################################
+# dbt_project.yml
+# dbt transformation layer for the Secure Snowflake Data Platform.
+# Implements the silver (staging) and gold (marts) medallion layers on top of
+# the raw data landed by the ingestion pipeline.
+###############################################################################
+
+name: "secure_data_platform"
+version: "1.0.0"
+config-version: 2
+
+profile: "secure_data_platform"
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# Model materialization + governance defaults per layer
+models:
+  secure_data_platform:
+    staging:
+      +materialized: view
+      +schema: core
+      +tags: ["silver"]
+    marts:
+      +materialized: table
+      +schema: marts
+      +tags: ["gold"]
+      # Gold-layer tables carry data-classification metadata for governance
+      +meta:
+        data_classification: INTERNAL
+
+# Snapshots use Time Travel-friendly settings
+snapshots:
+  secure_data_platform:
+    +target_schema: snapshots
+
+vars:
+  # Late-arriving data tolerance window (hours) used by freshness tests
+  freshness_threshold_hours: 24

@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: stg_customer_transactions
+    description: "Cleaned, deduplicated customer transactions (silver layer)"
+    columns:
+      - name: transaction_id
+        description: "Unique transaction identifier"
+        tests:
+          - not_null
+          - unique
+      - name: customer_email
+        description: "Normalised customer email (PII)"
+        tests:
+          - not_null
+      - name: amount
+        description: "Transaction amount in USD"
+        tests:
+          - not_null
+      - name: region
+        description: "Geographic region code"
+        tests:
+          - accepted_values:
+              values: ["US", "EU", "APAC", "LATAM"]
+
+  - name: fct_daily_revenue
+    description: "Daily revenue aggregated by region (gold layer, business-ready)"
+    columns:
+      - name: transaction_date
+        description: "Calendar date of the aggregated transactions"
+        tests:
+          - not_null
+      - name: region
+        description: "Geographic region code"
+        tests:
+          - not_null
+      - name: gross_revenue
+        description: "Total gross revenue for the date/region"
+        tests:
+          - not_null

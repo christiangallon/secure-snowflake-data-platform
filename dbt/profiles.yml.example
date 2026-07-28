@@ -1,0 +1,35 @@
+###############################################################################
+# profiles.yml.example
+# Copy to ~/.dbt/profiles.yml and fill via environment variables.
+# NEVER commit a populated profiles.yml - credentials come from the env.
+###############################################################################
+
+secure_data_platform:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      # Key-pair auth (recommended for CI/CD)
+      private_key_path: "{{ env_var('SNOWFLAKE_PRIVATE_KEY_PATH') }}"
+      role: FR_DATA_ENGINEER
+      database: STAGING_DEV
+      warehouse: WH_TRANSFORM_DEV
+      schema: core
+      threads: 4
+      client_session_keep_alive: false
+      query_tag: dbt_secure_data_platform
+
+    prod:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      private_key_path: "{{ env_var('SNOWFLAKE_PRIVATE_KEY_PATH') }}"
+      role: FR_DATA_ENGINEER
+      database: STAGING_PROD
+      warehouse: WH_TRANSFORM_PROD
+      schema: core
+      threads: 8
+      client_session_keep_alive: false
+      query_tag: dbt_secure_data_platform
